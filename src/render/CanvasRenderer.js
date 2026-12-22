@@ -47,9 +47,10 @@
       this.environment.render(ctx, width, height, snapshot);
       this._drawSurveyGrid(ctx, width, height, c, snapshot.settings);
       this._drawKilnFrame(ctx, width, height, c, snapshot.level, snapshot.settings);
-      this._drawTheodoliteReticle(ctx, width * 0.34, height * 0.54, snapshot.azimuthDeg, c);
+      if (snapshot.theodolite) {
+        snapshot.theodolite.render(ctx, theme, snapshot);
+      }
       this._drawVesselPreview(ctx, width * 0.72, height * 0.44, c, "BISQUE VESSEL");
-      this._drawSightingBeam(ctx, width * 0.34, height * 0.54, snapshot.azimuthDeg, c);
       if (snapshot.player) {
         snapshot.player.render(ctx, theme);
       }

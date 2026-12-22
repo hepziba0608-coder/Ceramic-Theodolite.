@@ -171,7 +171,14 @@
           <span class="ember-dot"></span>
           <span id="status-message">Chamber I standing by — Survey Viewport Active</span>
         </div>
-        <div class="footer-meta">WASD / Arrows: Move Surveyor • 5-Level Hard Campaign</div>
+        <div class="vernier-controls" role="group" aria-label="Theodolite Vernier Controls">
+          <button id="btn-rot-ccw-15" class="vernier-btn" type="button" title="Rotate -15°">-15°</button>
+          <button id="btn-rot-ccw-1" class="vernier-btn" type="button" title="Fine -1°">-1°</button>
+          <button id="btn-rot-snap" class="vernier-btn vernier-btn-accent" type="button" title="Snap to 15°">Snap 15°</button>
+          <button id="btn-rot-cw-1" class="vernier-btn" type="button" title="Fine +1°">+1°</button>
+          <button id="btn-rot-cw-15" class="vernier-btn" type="button" title="Rotate +15°">+15°</button>
+        </div>
+        <div class="footer-meta">WASD: Move • Q/E or Drag/Wheel: Aim Theodolite</div>
       </footer>
     </main>
   </div>
@@ -183,6 +190,7 @@
   <script defer src="src/core/InputManager.js"></script>
   <script defer src="src/core/GameLoop.js"></script>
   <script defer src="src/entities/Player.js"></script>
+  <script defer src="src/entities/Theodolite.js"></script>
   <script defer src="src/render/KilnEnvironmentRenderer.js"></script>
   <script defer src="src/render/CanvasRenderer.js"></script>
   <script defer src="src/ui/ScreenController.js"></script>

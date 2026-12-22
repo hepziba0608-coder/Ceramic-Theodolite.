@@ -498,3 +498,32 @@ body {
   font-size: 0.74rem;
   color: var(--ash-muted);
 }
+
+.vernier-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vernier-btn {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--bisque-cream);
+  background: rgba(46, 37, 32, 0.9);
+  border: 1px solid var(--clay-border);
+  border-radius: 5px;
+  padding: 4px 9px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.vernier-btn:hover {
+  border-color: var(--molten-gold);
+  background: rgba(200, 90, 50, 0.25);
+}
+
+.vernier-btn-accent {
+  border-color: rgba(78, 140, 124, 0.7);
+  color: #9ee6cf;
+}

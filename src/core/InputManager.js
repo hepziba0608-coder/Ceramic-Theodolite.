@@ -67,6 +67,17 @@
       return { x, y };
     }
 
+    /**
+     * Returns angular rotation intent: -1 (CCW), 0, or +1 (CW), plus fine mode.
+     */
+    getRotationInput() {
+      let dir = 0;
+      if (this.isPressed("KeyQ") || this.isPressed("BracketLeft")) dir -= 1;
+      if (this.isPressed("KeyE") || this.isPressed("BracketRight")) dir += 1;
+      const fine = this.isPressed("ShiftLeft") || this.isPressed("ShiftRight");
+      return { dir, fine };
+    }
+
     destroy() {
       this._target.removeEventListener("keydown", this._onKeyDown);
       this._target.removeEventListener("keyup", this._onKeyUp);

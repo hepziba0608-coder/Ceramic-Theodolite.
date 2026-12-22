@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ceramic Theodolite (G1477) — Theodolite Instrument Tests</title>
+  <style>
+    body {
+      font-family: Consolas, monospace;
+      background: #161210;
+      color: #efe3d0;
+      padding: 24px;
+    }
+    h1 { color: #f4b942; font-size: 1.2rem; }
+    .pass { color: #4e8c7c; }
+    .fail { color: #ff7b29; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Phase 05: Theodolite Instrument Test Suite</h1>
+  <ul id="results"></ul>
+  <p id="summary"></p>
+
+  <script src="../src/entities/Player.js"></script>
+  <script src="../src/entities/Theodolite.js"></script>
+  <script>
+    (function () {
+      const { Theodolite, Player } = window.CeramicTheodolite;
+      const resultsEl = document.getElementById("results");
+      const summaryEl = document.getElementById("summary");
+      let passed = 0;
+      let failed = 0;
+
+      function assert(condition, label) {
+        const li = document.createElement("li");
+        if (condition) {
+          passed++;
+          li.className = "pass";
+          li.textContent = "PASS: " + label;
+        } else {
+          failed++;
+          li.className = "fail";
+          li.textContent = "FAIL: " + label;
+        }
+        resultsEl.appendChild(li);
+      }
+
+      const t = new Theodolite({ x: 300, y: 300, azimuthDeg: 350 });
+      t.rotateBy(20);
+      assert(Math.abs(t.azimuthDeg - 10) < 1e-6, "rotateBy wraps cleanly past 360°");
+
+      t.rotateBy(-25);
+      assert(Math.abs(t.azimuthDeg - 345) < 1e-6, "rotateBy wraps cleanly below 0°");
+
+      t.aimAt(300, 200); // straight up (-90° -> 270°)
+      assert(Math.abs(t.azimuthDeg - 270) < 1e-6, "aimAt(300, 200) sets azimuth to 270°");
+
+      t.setAzimuth(22);
+      t.snapToStep(15);
+      assert(t.azimuthDeg === 15, "snapToStep(15) snaps 22° to 15°");
+
+      const pNear = new Player({ x: 340, y: 320 });
+      t.update(0.016, pNear);
+      assert(t.isPlayerNear === true, "Detects nearby player within interactRadius");
+
+      const pFar = new Player({ x: 50, y: 50 });
+      t.update(0.016, pFar);
+      assert(t.isPlayerNear === false, "Clears isPlayerNear when player moves away");
+
+      summaryEl.textContent = `Completed: ${passed} passed, ${failed} failed.`;
+    })();
+  </script>
+</body>
+</html>
