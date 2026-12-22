@@ -50,6 +50,9 @@
       if (snapshot.theodolite) {
         snapshot.theodolite.render(ctx, theme, snapshot);
       }
+      if (snapshot.laserSystem && snapshot.beams) {
+        snapshot.laserSystem.renderBeams(ctx, snapshot.beams, theme, snapshot.elapsedSeconds || 0);
+      }
       if (snapshot.targets && snapshot.targets.length > 0) {
         for (const target of snapshot.targets) {
           target.render(ctx, theme, snapshot);

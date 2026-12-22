@@ -16,6 +16,8 @@
     const inputManager = new ns.InputManager(global);
     const renderer = new ns.CanvasRenderer(canvas, ns.THEME);
     const screenController = new ns.ScreenController(stateManager);
+    const laserSystem = new ns.LaserSystem();
+    let activeBeams = [];
 
     const bounds = renderer.getChamberBounds();
     const player = new ns.Player({
@@ -120,6 +122,7 @@
             syncAzimuthHud();
           }
           theodolite.update(dt, player);
+          activeBeams = laserSystem.update(dt, [theodolite], targets, [], renderer.getChamberBounds());
           for (const tgt of targets) {
             if (theodolite.isPointInScope(tgt.x, tgt.y) && tgt.fogCover < 0.75) {
               tgt.identified = true;
@@ -132,6 +135,8 @@
         snapshot.player = player;
         snapshot.theodolite = theodolite;
         snapshot.targets = targets;
+        snapshot.laserSystem = laserSystem;
+        snapshot.beams = activeBeams;
         renderer.render(snapshot);
       }
     );
