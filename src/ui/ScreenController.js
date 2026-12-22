@@ -13,6 +13,11 @@
         titleOverlay: document.getElementById("title-overlay"),
         settingsOverlay: document.getElementById("settings-overlay"),
         exitOverlay: document.getElementById("exit-overlay"),
+        completeOverlay: document.getElementById("complete-overlay"),
+        completeHeading: document.getElementById("complete-heading"),
+        completeSummary: document.getElementById("complete-summary"),
+        btnReplayLevel: document.getElementById("btn-replay-level"),
+        btnNextLevel: document.getElementById("btn-next-level"),
         chamberFooter: document.getElementById("chamber-footer"),
         btnPlay: document.getElementById("btn-play"),
         btnSettings: document.getElementById("btn-settings"),
@@ -106,6 +111,7 @@
       this.els.titleOverlay.classList.toggle("hidden", snapshot.screen !== "TITLE");
       this.els.settingsOverlay.classList.toggle("hidden", snapshot.screen !== "SETTINGS");
       this.els.exitOverlay.classList.toggle("hidden", snapshot.screen !== "EXITED");
+      this.els.completeOverlay.classList.toggle("hidden", snapshot.screen !== "COMPLETE");
       this.els.chamberFooter.classList.toggle("hidden", snapshot.screen !== "CHAMBER");
 
       this.els.optAudio.checked = snapshot.settings.audioEnabled;

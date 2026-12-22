@@ -62,7 +62,11 @@
         }
       }
       this._drawKilnFrame(ctx, width, height, c, snapshot.level, snapshot.settings);
-      if (snapshot.theodolite) {
+      if (snapshot.theodolites && snapshot.theodolites.length > 0) {
+        for (const theo of snapshot.theodolites) {
+          theo.render(ctx, theme, snapshot);
+        }
+      } else if (snapshot.theodolite) {
         snapshot.theodolite.render(ctx, theme, snapshot);
       }
       if (snapshot.laserSystem && snapshot.beams) {

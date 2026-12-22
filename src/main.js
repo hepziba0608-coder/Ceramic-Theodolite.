@@ -17,32 +17,26 @@
     const renderer = new ns.CanvasRenderer(canvas, ns.THEME);
     const screenController = new ns.ScreenController(stateManager);
     const laserSystem = new ns.LaserSystem();
+    const fogSystem = new ns.FogSystem();
+    const levelManager = new ns.LevelManager(ns.LEVEL_DATA);
     let activeBeams = [];
 
-    const bounds = renderer.getChamberBounds();
-    const player = new ns.Player({
-      x: Math.round((bounds.minX + bounds.maxX) * 0.2),
-      y: Math.round((bounds.minY + bounds.maxY) * 0.5)
-    });
-    const theodolite = new ns.Theodolite({
-      id: "THEODOLITE-A",
-      x: Math.round((bounds.minX + bounds.maxX) * 0.35),
-      y: Math.round((bounds.minY + bounds.maxY) * 0.54),
-      azimuthDeg: 345
-    });
-    const targets = [
-      new ns.Target({
-        id: "TGT-01",
-        label: "Bisque Amphora",
-        x: Math.round((bounds.minX + bounds.maxX) * 0.74),
-        y: Math.round((bounds.minY + bounds.maxY) * 0.42)
-      })
-    ];
+    const player = new ns.Player({ x: 160, y: 340 });
+
+    function loadActiveLevel(index) {
+      const safeIndex = Math.max(0, Math.min(ns.LEVEL_DATA.length - 1, index));
+      stateManager.setLevelIndex(safeIndex);
+      levelManager.loadLevel(safeIndex, player, fogSystem);
+      activeBeams = [];
+      syncAzimuthHud();
+    }
 
     function syncAzimuthHud() {
-      stateManager.azimuthDeg = theodolite.azimuthDeg;
+      const activeTheo = levelManager.getActiveTheodolite();
+      if (!activeTheo) return;
+      stateManager.azimuthDeg = activeTheo.azimuthDeg;
       screenController.els.hudAzimuth.textContent =
-        `${theodolite.azimuthDeg.toFixed(1).padStart(5, "0")}°`;
+        `${activeTheo.azimuthDeg.toFixed(1).padStart(5, "0")}°`;
     }
 
     function getCanvasPoint(e) {
@@ -53,26 +47,60 @@
       };
     }
 
+    loadActiveLevel(0);
+
+    screenController.els.btnPlay.addEventListener("click", () => {
+      loadActiveLevel(stateManager.currentLevelIndex);
+    });
+
+    screenController.els.btnReplayLevel.addEventListener("click", () => {
+      loadActiveLevel(levelManager.currentIndex);
+      stateManager.setScreen("CHAMBER");
+    });
+
+    screenController.els.btnNextLevel.addEventListener("click", () => {
+      const nextIdx = (levelManager.currentIndex + 1) % ns.LEVEL_DATA.length;
+      loadActiveLevel(nextIdx);
+      stateManager.setScreen("CHAMBER");
+    });
+
     canvas.addEventListener("pointerdown", (e) => {
       if (stateManager.screen !== "CHAMBER") return;
       const pt = getCanvasPoint(e);
-      theodolite.isDragging = true;
-      theodolite.aimAt(pt.x, pt.y);
-      syncAzimuthHud();
+      // Allow clicking a reachable theodolite to select it
+      for (let i = 0; i < levelManager.theodolites.length; i++) {
+        const t = levelManager.theodolites[i];
+        if (t.containsPoint(pt.x, pt.y)) {
+          levelManager.selectTheodolite(i);
+          syncAzimuthHud();
+          break;
+        }
+      }
+      const activeTheo = levelManager.getActiveTheodolite();
+      if (activeTheo) {
+        activeTheo.isDragging = true;
+        activeTheo.aimAt(pt.x, pt.y);
+        syncAzimuthHud();
+      }
     });
 
     canvas.addEventListener("pointermove", (e) => {
       if (stateManager.screen !== "CHAMBER") return;
       const pt = getCanvasPoint(e);
-      theodolite.isHovered = theodolite.containsPoint(pt.x, pt.y);
-      if (theodolite.isDragging) {
-        theodolite.aimAt(pt.x, pt.y);
+      for (const t of levelManager.theodolites) {
+        t.isHovered = t.containsPoint(pt.x, pt.y);
+      }
+      const activeTheo = levelManager.getActiveTheodolite();
+      if (activeTheo && activeTheo.isDragging) {
+        activeTheo.aimAt(pt.x, pt.y);
         syncAzimuthHud();
       }
     });
 
     global.addEventListener("pointerup", () => {
-      theodolite.isDragging = false;
+      for (const t of levelManager.theodolites) {
+        t.isDragging = false;
+      }
     });
 
     canvas.addEventListener(
@@ -80,25 +108,40 @@
       (e) => {
         if (stateManager.screen !== "CHAMBER") return;
         e.preventDefault();
+        const activeTheo = levelManager.getActiveTheodolite();
+        if (!activeTheo) return;
         const step = e.shiftKey ? 1 : 5;
-        theodolite.rotateBy(e.deltaY > 0 ? step : -step);
+        activeTheo.rotateBy(e.deltaY > 0 ? step : -step);
         syncAzimuthHud();
       },
       { passive: false }
     );
 
+    global.addEventListener("keydown", (e) => {
+      if (stateManager.screen !== "CHAMBER") return;
+      if (e.code === "Tab") {
+        e.preventDefault();
+        levelManager.cycleTheodolite();
+        syncAzimuthHud();
+      } else if (e.code === "KeyR") {
+        loadActiveLevel(levelManager.currentIndex);
+      }
+    });
+
     const vernierBindings = [
-      ["btn-rot-ccw-15", () => theodolite.rotateBy(-15)],
-      ["btn-rot-ccw-1", () => theodolite.rotateBy(-1)],
-      ["btn-rot-snap", () => theodolite.snapToStep(15)],
-      ["btn-rot-cw-1", () => theodolite.rotateBy(1)],
-      ["btn-rot-cw-15", () => theodolite.rotateBy(15)]
+      ["btn-rot-ccw-15", (t) => t.rotateBy(-15)],
+      ["btn-rot-ccw-1", (t) => t.rotateBy(-1)],
+      ["btn-rot-snap", (t) => t.snapToStep(15)],
+      ["btn-rot-cw-1", (t) => t.rotateBy(1)],
+      ["btn-rot-cw-15", (t) => t.rotateBy(15)]
     ];
     for (const [id, action] of vernierBindings) {
       const btn = document.getElementById(id);
       if (btn) {
         btn.addEventListener("click", () => {
-          action();
+          const activeTheo = levelManager.getActiveTheodolite();
+          if (!activeTheo) return;
+          action(activeTheo);
           syncAzimuthHud();
         });
       }
@@ -114,27 +157,85 @@
         }
 
         if (stateManager.screen === "CHAMBER") {
-          player.update(dt, inputManager.getMovementVector(), renderer.getChamberBounds());
+          levelManager.levelTime += dt;
+          const chamberBounds = renderer.getChamberBounds();
+          player.update(
+            dt,
+            inputManager.getMovementVector(),
+            chamberBounds,
+            levelManager.obstacles,
+            levelManager.bridges
+          );
+
+          // Thermal crack hazard check
+          for (const crack of levelManager.thermalCracks) {
+            if (crack.hitsPoint(player.x, player.y)) {
+              player.x = levelManager.playerStart.x;
+              player.y = levelManager.playerStart.y;
+              player.vx = 0;
+              player.vy = 0;
+              break;
+            }
+          }
+
+          // Auto-select nearby theodolite when player walks up to it
+          for (let i = 0; i < levelManager.theodolites.length; i++) {
+            const t = levelManager.theodolites[i];
+            t.update(dt, player);
+            if (t.isPlayerNear && !levelManager.getActiveTheodolite().isDragging) {
+              levelManager.selectTheodolite(i);
+            }
+          }
+
+          const activeTheo = levelManager.getActiveTheodolite();
           const rot = inputManager.getRotationInput();
-          if (rot.dir !== 0) {
+          if (activeTheo && rot.dir !== 0) {
             const speed = rot.fine ? 18 : 75;
-            theodolite.rotateBy(rot.dir * speed * dt);
+            activeTheo.rotateBy(rot.dir * speed * dt);
             syncAzimuthHud();
           }
-          theodolite.update(dt, player);
-          activeBeams = laserSystem.update(dt, [theodolite], targets, [], renderer.getChamberBounds());
-          for (const tgt of targets) {
-            if (theodolite.isPointInScope(tgt.x, tgt.y) && tgt.fogCover < 0.75) {
-              tgt.identified = true;
+
+          fogSystem.update(dt, chamberBounds, levelManager.targets);
+
+          for (const tgt of levelManager.targets) {
+            for (const t of levelManager.theodolites) {
+              if (t.isPointInScope(tgt.x, tgt.y) && tgt.fogCover < 0.75) {
+                tgt.identified = true;
+              }
             }
+          }
+
+          activeBeams = laserSystem.update(
+            dt,
+            levelManager.theodolites,
+            levelManager.targets,
+            levelManager.obstacles,
+            chamberBounds
+          );
+
+          for (const bridge of levelManager.bridges) {
+            bridge.update(dt, levelManager.targets);
+          }
+
+          if (!levelManager.levelComplete && levelManager.isAllTargetsAligned()) {
+            levelManager.levelComplete = true;
+            const lvl = stateManager.getCurrentLevel();
+            screenController.els.completeHeading.textContent = `Chamber 0${lvl.id}: ${lvl.name}`;
+            screenController.els.completeSummary.textContent =
+              `Calibrated in ${levelManager.levelTime.toFixed(1)}s (Par ${lvl.parTime}s).`;
+            stateManager.setScreen("COMPLETE");
           }
         }
       },
       () => {
         const snapshot = stateManager.getSnapshot();
         snapshot.player = player;
-        snapshot.theodolite = theodolite;
-        snapshot.targets = targets;
+        snapshot.theodolites = levelManager.theodolites;
+        snapshot.targets = levelManager.targets;
+        snapshot.obstacles = levelManager.obstacles;
+        snapshot.bridges = levelManager.bridges;
+        snapshot.thermalCracks = levelManager.thermalCracks;
+        snapshot.fogSystem = fogSystem;
         snapshot.laserSystem = laserSystem;
         snapshot.beams = activeBeams;
         renderer.render(snapshot);

@@ -64,11 +64,11 @@
           </p>
 
           <div class="level-preview-strip" role="group" aria-label="Select Starting Chamber">
-            <button type="button" class="level-pill active" data-level-index="0">I. Bisque Calibration</button>
-            <button type="button" class="level-pill" data-level-index="1">II. Celadon Refraction</button>
-            <button type="button" class="level-pill" data-level-index="2">III. Cross-Draft Kiln</button>
-            <button type="button" class="level-pill" data-level-index="3">IV. Cobalt Resonance</button>
-            <button type="button" class="level-pill" data-level-index="4">V. The Master Kiln</button>
+            <button type="button" class="level-pill active" data-level-index="0">I. The First Sight</button>
+            <button type="button" class="level-pill" data-level-index="1">II. Rotating Scopes</button>
+            <button type="button" class="level-pill" data-level-index="2">III. The Broken Viaduct</button>
+            <button type="button" class="level-pill" data-level-index="3">IV. The Drifting Fog</button>
+            <button type="button" class="level-pill" data-level-index="4">V. The Final Calibration</button>
           </div>
 
           <nav class="menu-actions" aria-label="Main Menu Actions">
@@ -165,6 +165,26 @@
         </div>
       </section>
 
+      <!-- Chamber Complete Overlay -->
+      <section id="complete-overlay" class="overlay-panel hidden" aria-label="Chamber Complete">
+        <div class="title-card exit-card">
+          <div class="card-ornament"></div>
+          <p class="eyebrow">CALIBRATION VERIFIED</p>
+          <h2 id="complete-heading" class="modal-heading">Chamber Complete</h2>
+          <p id="complete-summary" class="title-desc">
+            All ceramic targets fired within tolerance.
+          </p>
+          <div class="modal-footer-actions center">
+            <button id="btn-replay-level" class="kiln-btn kiln-btn-ghost" type="button">
+              Replay Chamber
+            </button>
+            <button id="btn-next-level" class="kiln-btn kiln-btn-primary" type="button">
+              Next Chamber
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- Bottom Status Strip inside Chamber -->
       <footer id="chamber-footer" class="chamber-footer hidden">
         <div class="footer-note">
@@ -197,6 +217,8 @@
   <script defer src="src/entities/ThermalCrack.js"></script>
   <script defer src="src/systems/LaserSystem.js"></script>
   <script defer src="src/systems/FogSystem.js"></script>
+  <script defer src="src/levels/LevelData.js"></script>
+  <script defer src="src/levels/LevelManager.js"></script>
   <script defer src="src/render/KilnEnvironmentRenderer.js"></script>
   <script defer src="src/render/CanvasRenderer.js"></script>
   <script defer src="src/ui/ScreenController.js"></script>
