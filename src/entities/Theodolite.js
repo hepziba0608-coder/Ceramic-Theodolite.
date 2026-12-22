@@ -24,9 +24,35 @@
       this.targetAzimuthDeg = this.azimuthDeg;
       this.outerRadius = 56;
       this.interactRadius = 110;
+      this.fovDeg = typeof opts.fovDeg === "number" ? opts.fovDeg : 28;
+      this.scopeRange = typeof opts.scopeRange === "number" ? opts.scopeRange : 520;
+      this.isSelected = Boolean(opts.isSelected);
       this.isHovered = false;
       this.isDragging = false;
       this.isPlayerNear = false;
+    }
+
+    getViewingCone() {
+      const centerRad = (this.azimuthDeg * Math.PI) / 180;
+      const halfFovRad = ((this.fovDeg * 0.5) * Math.PI) / 180;
+      return {
+        x: this.x,
+        y: this.y,
+        centerRad,
+        halfFovRad,
+        range: this.scopeRange
+      };
+    }
+
+    isPointInScope(px, py) {
+      const dx = px - this.x;
+      const dy = py - this.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > this.scopeRange || dist < 10) return false;
+      let diff = Math.atan2(dy, dx) - (this.azimuthDeg * Math.PI) / 180;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      return Math.abs(diff) <= ((this.fovDeg * 0.5) * Math.PI) / 180;
     }
 
     setAzimuth(deg) {
@@ -66,6 +92,7 @@
       const t = (snapshot && snapshot.elapsedSeconds) || 0;
       const rad = (this.azimuthDeg * Math.PI) / 180;
 
+      this._drawScopeCone(ctx, rad, c);
       this._drawSightingBeam(ctx, rad, c, t);
 
       ctx.save();
@@ -272,6 +299,33 @@
       ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+    }
+
+    _drawScopeCone(ctx, rad, c) {
+      const halfFov = ((this.fovDeg * 0.5) * Math.PI) / 180;
+      const range = this.scopeRange;
+      ctx.save();
+      const coneGrad = ctx.createRadialGradient(this.x, this.y, 40, this.x, this.y, range);
+      coneGrad.addColorStop(0, "rgba(78, 140, 124, 0.16)");
+      coneGrad.addColorStop(0.65, "rgba(244, 185, 66, 0.07)");
+      coneGrad.addColorStop(1, "rgba(78, 140, 124, 0.0)");
+
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y);
+      ctx.arc(this.x, this.y, range, rad - halfFov, rad + halfFov);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(78, 140, 124, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y);
+      ctx.lineTo(this.x + Math.cos(rad - halfFov) * range, this.y + Math.sin(rad - halfFov) * range);
+      ctx.moveTo(this.x, this.y);
+      ctx.lineTo(this.x + Math.cos(rad + halfFov) * range, this.y + Math.sin(rad + halfFov) * range);
+      ctx.stroke();
+      ctx.restore();
     }
 
     _drawSightingBeam(ctx, rad, c, t) {

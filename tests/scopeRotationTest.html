@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ceramic Theodolite (G1477) — Scope Rotation Tests</title>
+  <style>
+    body { font-family: Consolas, monospace; background: #161210; color: #efe3d0; padding: 24px; }
+    .pass { color: #4e8c7c; }
+    .fail { color: #ff7b29; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Phase 06: Scope Rotation Test Suite</h1>
+  <ul id="results"></ul>
+  <p id="summary"></p>
+  <script src="../src/entities/Theodolite.js"></script>
+  <script>
+    (function () {
+      const { Theodolite } = window.CeramicTheodolite;
+      const resultsEl = document.getElementById("results");
+      let passed = 0, failed = 0;
+      function assert(cond, label) {
+        const li = document.createElement("li");
+        li.className = cond ? "pass" : "fail";
+        li.textContent = (cond ? "PASS: " : "FAIL: ") + label;
+        resultsEl.appendChild(li);
+        cond ? passed++ : failed++;
+      }
+
+      const scope = new Theodolite({ x: 200, y: 200, azimuthDeg: 0, fovDeg: 30, scopeRange: 400 });
+      assert(scope.isPointInScope(350, 200) === true, "Target directly ahead is inside viewing cone");
+      assert(scope.isPointInScope(200, 350) === false, "Target at 90° is outside 30° viewing cone");
+
+      scope.rotateBy(90);
+      assert(scope.isPointInScope(200, 350) === true, "Rotating scope 90° brings south target into viewing cone");
+      assert(scope.isPointInScope(200, 700) === false, "Target beyond scopeRange is outside viewing cone");
+
+      document.getElementById("summary").textContent = `Completed: ${passed} passed, ${failed} failed.`;
+    })();
+  </script>
+</body>
+</html>
