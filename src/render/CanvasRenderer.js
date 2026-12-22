@@ -46,6 +46,11 @@
 
       this.environment.render(ctx, width, height, snapshot);
       this._drawSurveyGrid(ctx, width, height, c, snapshot.settings);
+      if (snapshot.thermalCracks) {
+        for (const crack of snapshot.thermalCracks) {
+          crack.render(ctx, theme, snapshot.elapsedSeconds || 0);
+        }
+      }
       if (snapshot.obstacles) {
         for (const obs of snapshot.obstacles) {
           obs.render(ctx, theme);
