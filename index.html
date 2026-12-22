@@ -32,6 +32,14 @@
           <span id="hud-azimuth" class="chip-value">045.0°</span>
         </div>
         <div class="telemetry-chip">
+          <span class="chip-label">Timer</span>
+          <span id="hud-timer" class="chip-value">00.0s</span>
+        </div>
+        <div class="telemetry-chip">
+          <span class="chip-label">Score</span>
+          <span id="hud-score" class="chip-value chip-ember">0</span>
+        </div>
+        <div class="telemetry-chip">
           <span class="chip-label">Kiln Temp</span>
           <span id="hud-temp" class="chip-value chip-ember">1,240°C</span>
         </div>
@@ -86,8 +94,8 @@
             </button>
           </nav>
 
-          <p class="phase-footnote">
-            Phase 02 Build • Main Menu &amp; Workshop Controls
+          <p id="menu-progress" class="phase-footnote">
+            Progress: 0 / 5 Chambers • Total Score: 0
           </p>
         </div>
       </section>
@@ -217,6 +225,7 @@
   <script defer src="src/entities/ThermalCrack.js"></script>
   <script defer src="src/systems/LaserSystem.js"></script>
   <script defer src="src/systems/FogSystem.js"></script>
+  <script defer src="src/systems/ScoreManager.js"></script>
   <script defer src="src/levels/LevelData.js"></script>
   <script defer src="src/levels/LevelManager.js"></script>
   <script defer src="src/render/KilnEnvironmentRenderer.js"></script>

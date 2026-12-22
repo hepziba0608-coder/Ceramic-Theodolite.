@@ -34,7 +34,10 @@
         levelPills: Array.from(document.querySelectorAll(".level-pill[data-level-index]")),
         hudLevel: document.getElementById("hud-level"),
         hudAzimuth: document.getElementById("hud-azimuth"),
+        hudTimer: document.getElementById("hud-timer"),
+        hudScore: document.getElementById("hud-score"),
         hudTemp: document.getElementById("hud-temp"),
+        menuProgress: document.getElementById("menu-progress"),
         statusMessage: document.getElementById("status-message")
       };
 
@@ -127,6 +130,17 @@
       const totalNum = String(snapshot.totalLevels).padStart(2, "0");
       this.els.hudLevel.textContent = `${levelNum} / ${totalNum}`;
       this.els.hudAzimuth.textContent = `${snapshot.azimuthDeg.toFixed(1).padStart(5, "0")}°`;
+
+      if (snapshot.scoreManager) {
+        this.els.hudScore.textContent = snapshot.scoreManager.getTotalScore().toLocaleString();
+        this.els.menuProgress.textContent =
+          `Progress: ${snapshot.scoreManager.getCompletedCount()} / ${snapshot.totalLevels} Chambers • Total Score: ${snapshot.scoreManager.getTotalScore().toLocaleString()}`;
+        for (const pill of this.els.levelPills) {
+          const idx = Number(pill.dataset.levelIndex);
+          const rec = snapshot.scoreManager.getLevelRecord(idx + 1);
+          pill.classList.toggle("completed", Boolean(rec && rec.completed));
+        }
+      }
 
       const tempVal = snapshot.settings.tempUnit === "F"
         ? Math.round(snapshot.level.targetTemp * 9 / 5 + 32)

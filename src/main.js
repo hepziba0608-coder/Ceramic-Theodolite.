@@ -13,6 +13,8 @@
     }
 
     const stateManager = new ns.StateManager(ns.GAME_CONFIG);
+    const scoreManager = new ns.ScoreManager();
+    stateManager.scoreManager = scoreManager;
     const inputManager = new ns.InputManager(global);
     const renderer = new ns.CanvasRenderer(canvas, ns.THEME);
     const screenController = new ns.ScreenController(stateManager);
@@ -20,6 +22,7 @@
     const fogSystem = new ns.FogSystem();
     const levelManager = new ns.LevelManager(ns.LEVEL_DATA);
     let activeBeams = [];
+    let thermalHits = 0;
 
     const player = new ns.Player({ x: 160, y: 340 });
 
@@ -28,6 +31,8 @@
       stateManager.setLevelIndex(safeIndex);
       levelManager.loadLevel(safeIndex, player, fogSystem);
       activeBeams = [];
+      thermalHits = 0;
+      screenController.els.hudTimer.textContent = "00.0s";
       syncAzimuthHud();
     }
 
@@ -158,6 +163,8 @@
 
         if (stateManager.screen === "CHAMBER") {
           levelManager.levelTime += dt;
+          screenController.els.hudTimer.textContent =
+            `${levelManager.levelTime.toFixed(1).padStart(4, "0")}s`;
           const chamberBounds = renderer.getChamberBounds();
           player.update(
             dt,
@@ -170,6 +177,7 @@
           // Thermal crack hazard check
           for (const crack of levelManager.thermalCracks) {
             if (crack.hitsPoint(player.x, player.y)) {
+              thermalHits++;
               player.x = levelManager.playerStart.x;
               player.y = levelManager.playerStart.y;
               player.vx = 0;
@@ -220,9 +228,15 @@
           if (!levelManager.levelComplete && levelManager.isAllTargetsAligned()) {
             levelManager.levelComplete = true;
             const lvl = stateManager.getCurrentLevel();
+            const result = scoreManager.recordCompletion(
+              lvl.id,
+              lvl.parTime,
+              levelManager.levelTime,
+              thermalHits
+            );
             screenController.els.completeHeading.textContent = `Chamber 0${lvl.id}: ${lvl.name}`;
             screenController.els.completeSummary.textContent =
-              `Calibrated in ${levelManager.levelTime.toFixed(1)}s (Par ${lvl.parTime}s).`;
+              `Score: ${result.score} (Best: ${result.bestScore}) • Time: ${levelManager.levelTime.toFixed(1)}s (Par ${lvl.parTime}s)`;
             stateManager.setScreen("COMPLETE");
           }
         }

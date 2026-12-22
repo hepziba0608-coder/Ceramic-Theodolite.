@@ -322,6 +322,11 @@ body {
   box-shadow: 0 0 12px rgba(78, 140, 124, 0.25);
 }
 
+.level-pill.completed::after {
+  content: " ✓";
+  color: var(--molten-gold);
+}
+
 .menu-actions {
   display: flex;
   flex-direction: column;

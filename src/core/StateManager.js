@@ -23,6 +23,7 @@
       this.currentLevelIndex = 0;
       this.azimuthDeg = 340.0;
       this.elapsedSeconds = 0;
+      this.scoreManager = null;
       this.settings = this._loadSettings();
       this._listeners = new Set();
     }
@@ -99,6 +100,7 @@
         totalLevels: this.config.totalLevels,
         azimuthDeg: this.azimuthDeg,
         elapsedSeconds: this.elapsedSeconds,
+        scoreManager: this.scoreManager,
         settings: { ...this.settings }
       };
     }
