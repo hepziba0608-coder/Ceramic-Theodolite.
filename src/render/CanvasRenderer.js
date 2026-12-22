@@ -46,6 +46,11 @@
 
       this.environment.render(ctx, width, height, snapshot);
       this._drawSurveyGrid(ctx, width, height, c, snapshot.settings);
+      if (snapshot.obstacles) {
+        for (const obs of snapshot.obstacles) {
+          obs.render(ctx, theme);
+        }
+      }
       if (snapshot.bridges) {
         for (const bridge of snapshot.bridges) {
           bridge.render(ctx, theme, snapshot.elapsedSeconds || 0);

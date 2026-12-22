@@ -24,10 +24,10 @@
     }
 
     /**
-     * Advances player physics by dt seconds given normalized input { x, y }
-     * and interior chamber bounds { minX, minY, maxX, maxY }.
+     * Advances player physics by dt seconds given normalized input { x, y },
+     * interior chamber bounds, obstacles, and active bridges.
      */
-    update(dt, moveVec, bounds) {
+    update(dt, moveVec, bounds, obstacles, bridges) {
       const ix = moveVec && typeof moveVec.x === "number" ? moveVec.x : 0;
       const iy = moveVec && typeof moveVec.y === "number" ? moveVec.y : 0;
       const hasInput = ix !== 0 || iy !== 0;
@@ -53,8 +53,19 @@
         }
       }
 
+      const prevX = this.x;
       this.x += this.vx * dt;
+      if (this._collidesWithObstacles(this.x, this.y, obstacles, bridges)) {
+        this.x = prevX;
+        this.vx = 0;
+      }
+
+      const prevY = this.y;
       this.y += this.vy * dt;
+      if (this._collidesWithObstacles(this.x, this.y, obstacles, bridges)) {
+        this.y = prevY;
+        this.vy = 0;
+      }
 
       if (bounds) {
         const minX = bounds.minX + this.radius;
@@ -84,6 +95,27 @@
       if (this.isMoving) {
         this.walkCycle += (currentSpeed / this.maxSpeed) * dt * 11;
       }
+    }
+
+    _collidesWithObstacles(px, py, obstacles, bridges) {
+      if (!obstacles || obstacles.length === 0) return false;
+      const onBridge =
+        bridges && bridges.some((b) => b.isWalkableAt(px, py));
+
+      for (const obs of obstacles) {
+        if (!obs.blocksPlayer) continue;
+        if (obs.kind === "chasm" && onBridge) continue;
+
+        const r = obs.kind === "chasm" ? 4 : this.radius;
+        const closestX = Math.max(obs.x, Math.min(px, obs.x + obs.w));
+        const closestY = Math.max(obs.y, Math.min(py, obs.y + obs.h));
+        const dx = px - closestX;
+        const dy = py - closestY;
+        if (dx * dx + dy * dy < r * r) {
+          return true;
+        }
+      }
+      return false;
     }
 
     /**

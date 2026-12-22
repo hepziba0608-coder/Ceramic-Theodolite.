@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ceramic Theodolite (G1477) — Obstacle &amp; Bridge Tests</title>
+  <style>
+    body { font-family: Consolas, monospace; background: #161210; color: #efe3d0; padding: 24px; }
+    .pass { color: #4e8c7c; }
+    .fail { color: #ff7b29; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Phase 10: Obstacles &amp; Bridges Test Suite</h1>
+  <ul id="results"></ul>
+  <p id="summary"></p>
+  <script src="../src/entities/Player.js"></script>
+  <script src="../src/entities/Obstacle.js"></script>
+  <script src="../src/entities/LaserBridge.js"></script>
+  <script>
+    (function () {
+      const { Player, Obstacle, LaserBridge } = window.CeramicTheodolite;
+      const resultsEl = document.getElementById("results");
+      let passed = 0, failed = 0;
+      function assert(cond, label) {
+        const li = document.createElement("li");
+        li.className = cond ? "pass" : "fail";
+        li.textContent = (cond ? "PASS: " : "FAIL: ") + label;
+        resultsEl.appendChild(li);
+        cond ? passed++ : failed++;
+      }
+
+      const bounds = { minX: 38, minY: 38, maxX: 800, maxY: 600 };
+      const pillar = new Obstacle({ kind: "pillar", x: 300, y: 200, w: 60, h: 100 });
+      const chasm = new Obstacle({ kind: "chasm", x: 450, y: 100, w: 80, h: 300 });
+      const bridge = new LaserBridge({ x: 450, y: 220, w: 80, h: 64, startsActive: false });
+
+      assert(pillar.blocksLaser === true && chasm.blocksLaser === false, "Pillar blocks laser while chasm allows laser across");
+
+      const p1 = new Player({ x: 278, y: 250, radius: 18 });
+      p1.update(0.1, { x: 1, y: 0 }, bounds, [pillar], []);
+      assert(p1.x <= 282, "Player cannot walk through solid firebrick pillar");
+
+      const p2 = new Player({ x: 444, y: 250, radius: 18 });
+      p2.update(0.1, { x: 1, y: 0 }, bounds, [chasm], [bridge]);
+      assert(p2.x < 450, "Inactive bridge blocks crossing over chasm");
+
+      bridge.isActive = true;
+      bridge.extension = 1;
+      p2.update(0.1, { x: 1, y: 0 }, bounds, [chasm], [bridge]);
+      assert(p2.x > 450, "Active bridge lets player cross chasm");
+
+      document.getElementById("summary").textContent = `Completed: ${passed} passed, ${failed} failed.`;
+    })();
+  </script>
+</body>
+</html>
