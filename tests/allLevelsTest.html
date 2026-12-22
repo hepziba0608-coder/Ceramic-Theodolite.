@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ceramic Theodolite (G1477) — Full 5-Level Release Test Suite</title>
+  <style>
+    body { font-family: Consolas, monospace; background: #161210; color: #efe3d0; padding: 24px; }
+    h1 { color: #f4b942; font-size: 1.2rem; }
+    .pass { color: #4e8c7c; }
+    .fail { color: #ff7b29; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Phase 20: Full 5-Level Campaign &amp; Systems Test Suite</h1>
+  <ul id="results"></ul>
+  <p id="summary"></p>
+
+  <script src="../src/config/gameConfig.js"></script>
+  <script src="../src/entities/Player.js"></script>
+  <script src="../src/entities/Theodolite.js"></script>
+  <script src="../src/entities/Target.js"></script>
+  <script src="../src/entities/LaserBridge.js"></script>
+  <script src="../src/entities/Obstacle.js"></script>
+  <script src="../src/entities/ThermalCrack.js"></script>
+  <script src="../src/systems/LaserSystem.js"></script>
+  <script src="../src/systems/FogSystem.js"></script>
+  <script src="../src/systems/ScoreManager.js"></script>
+  <script src="../src/levels/LevelData.js"></script>
+  <script src="../src/levels/LevelManager.js"></script>
+
+  <script>
+    (function () {
+      const ns = window.CeramicTheodolite;
+      const resultsEl = document.getElementById("results");
+      let passed = 0, failed = 0;
+
+      function assert(cond, label) {
+        const li = document.createElement("li");
+        li.className = cond ? "pass" : "fail";
+        li.textContent = (cond ? "PASS: " : "FAIL: ") + label;
+        resultsEl.appendChild(li);
+        cond ? passed++ : failed++;
+      }
+
+      const bounds = { minX: 38, minY: 38, maxX: 1082, maxY: 642 };
+      const player = new ns.Player();
+      const fog = new ns.FogSystem();
+      const laser = new ns.LaserSystem({ lockDuration: 0.1 });
+      const lm = new ns.LevelManager(ns.LEVEL_DATA);
+
+      assert(ns.LEVEL_DATA.length === 5, "All 5 hard-difficulty levels are defined");
+
+      for (let i = 0; i < 5; i++) {
+        lm.loadLevel(i, player, fog);
+        assert(lm.theodolites.length >= 1, `Level ${i + 1} has at least 1 theodolite`);
+        assert(lm.targets.length >= 2, `Level ${i + 1} has multiple targets`);
+        assert(
+          player.x >= bounds.minX && player.x <= bounds.maxX &&
+          player.y >= bounds.minY && player.y <= bounds.maxY,
+          `Level ${i + 1} playerStart is inside chamber bounds`
+        );
+      }
+
+      // Test Level 3 bridge activation via TGT-3A
+      lm.loadLevel(2, player, fog);
+      const theo3A = lm.theodolites[0];
+      const tgt3A = lm.targets.find((t) => t.id === "TGT-3A");
+      theo3A.aimAt(tgt3A.x, tgt3A.y);
+      laser.update(0.2, lm.theodolites, lm.targets, lm.obstacles, bounds);
+      lm.bridges[0].update(1.0, lm.targets);
+      assert(tgt3A.aligned === true, "Level 3 laser locks TGT-3A across chasm");
+      assert(lm.bridges[0].extension >= 0.85, "Level 3 laser bridge extends when TGT-3A locks");
+
+      // Test Level 5 thermal crack hazard detection
+      lm.loadLevel(4, player, fog);
+      const crackPoint = lm.thermalCracks[0].points[0];
+      assert(lm.thermalCracks[0].hitsPoint(crackPoint.x, crackPoint.y) === true, "Level 5 thermal crack detects hazard contact");
+
+      // Test ScoreManager
+      const sm = new ns.ScoreManager();
+      const scoreFast = sm.calculateLevelScore(35, 20, 0);
+      const scorePenalty = sm.calculateLevelScore(35, 20, 2);
+      assert(scoreFast > scorePenalty && scorePenalty >= 250, "ScoreManager applies time bonus and thermal penalties");
+
+      document.getElementById("summary").textContent = `Completed: ${passed} passed, ${failed} failed.`;
+    })();
+  </script>
+</body>
+</html>
