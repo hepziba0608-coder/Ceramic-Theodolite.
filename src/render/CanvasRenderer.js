@@ -46,6 +46,11 @@
 
       this.environment.render(ctx, width, height, snapshot);
       this._drawSurveyGrid(ctx, width, height, c, snapshot.settings);
+      if (snapshot.bridges) {
+        for (const bridge of snapshot.bridges) {
+          bridge.render(ctx, theme, snapshot.elapsedSeconds || 0);
+        }
+      }
       this._drawKilnFrame(ctx, width, height, c, snapshot.level, snapshot.settings);
       if (snapshot.theodolite) {
         snapshot.theodolite.render(ctx, theme, snapshot);
