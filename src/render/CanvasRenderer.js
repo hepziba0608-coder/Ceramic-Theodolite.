@@ -73,6 +73,9 @@
       if (snapshot.player) {
         snapshot.player.render(ctx, theme);
       }
+      if (snapshot.fogSystem) {
+        snapshot.fogSystem.render(ctx);
+      }
     }
 
     _drawSurveyGrid(ctx, w, h, c, settings) {
