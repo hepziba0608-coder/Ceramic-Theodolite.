@@ -72,6 +72,33 @@
       ],
       fog: [],
       thermalCracks: []
+    },
+    {
+      id: 4,
+      name: "The Drifting Fog",
+      hint: "Track targets through the drifting kiln-ash fog and lock all three vessels between fog passes.",
+      playerStart: { x: 130, y: 340 },
+      theodolites: [
+        { id: "THEO-4A", x: 230, y: 200, azimuthDeg: 350, fovDeg: 22, scopeRange: 780 },
+        { id: "THEO-4B", x: 230, y: 480, azimuthDeg: 10, fovDeg: 22, scopeRange: 780 }
+      ],
+      targets: [
+        { id: "TGT-4A", label: "Ash-Glazed Urn", x: 860, y: 150, radius: 20 },
+        { id: "TGT-4B", label: "Smoked Amphora", x: 760, y: 340, radius: 20 },
+        { id: "TGT-4C", label: "Kaolin Vessel", x: 890, y: 530, radius: 20 }
+      ],
+      obstacles: [
+        { id: "PIL-4A", kind: "pillar", x: 480, y: 220, w: 56, h: 110 },
+        { id: "PIL-4B", kind: "pillar", x: 540, y: 380, w: 56, h: 120 }
+      ],
+      bridges: [],
+      fog: [
+        { x: 720, y: 180, radius: 135, vx: 38, vy: 28, density: 0.92 },
+        { x: 840, y: 360, radius: 145, vx: -42, vy: 32, density: 0.92 },
+        { x: 640, y: 480, radius: 130, vx: 34, vy: -36, density: 0.88 },
+        { x: 500, y: 260, radius: 120, vx: -28, vy: -24, density: 0.82 }
+      ],
+      thermalCracks: []
     }
   ];
 })(window);
