@@ -28,6 +28,14 @@
       y: Math.round((bounds.minY + bounds.maxY) * 0.54),
       azimuthDeg: 345
     });
+    const targets = [
+      new ns.Target({
+        id: "TGT-01",
+        label: "Bisque Amphora",
+        x: Math.round((bounds.minX + bounds.maxX) * 0.74),
+        y: Math.round((bounds.minY + bounds.maxY) * 0.42)
+      })
+    ];
 
     function syncAzimuthHud() {
       stateManager.azimuthDeg = theodolite.azimuthDeg;
@@ -112,12 +120,18 @@
             syncAzimuthHud();
           }
           theodolite.update(dt, player);
+          for (const tgt of targets) {
+            if (theodolite.isPointInScope(tgt.x, tgt.y) && tgt.fogCover < 0.75) {
+              tgt.identified = true;
+            }
+          }
         }
       },
       () => {
         const snapshot = stateManager.getSnapshot();
         snapshot.player = player;
         snapshot.theodolite = theodolite;
+        snapshot.targets = targets;
         renderer.render(snapshot);
       }
     );

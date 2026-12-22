@@ -50,7 +50,13 @@
       if (snapshot.theodolite) {
         snapshot.theodolite.render(ctx, theme, snapshot);
       }
-      this._drawVesselPreview(ctx, width * 0.72, height * 0.44, c, "BISQUE VESSEL");
+      if (snapshot.targets && snapshot.targets.length > 0) {
+        for (const target of snapshot.targets) {
+          target.render(ctx, theme, snapshot);
+        }
+      } else {
+        this._drawVesselPreview(ctx, width * 0.72, height * 0.44, c, "BISQUE VESSEL");
+      }
       if (snapshot.player) {
         snapshot.player.render(ctx, theme);
       }
