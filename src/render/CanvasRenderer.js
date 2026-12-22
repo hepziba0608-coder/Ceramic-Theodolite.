@@ -28,6 +28,16 @@
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    getChamberBounds() {
+      const wt = this.environment.wallThickness;
+      return {
+        minX: wt,
+        minY: wt,
+        maxX: this.width - wt,
+        maxY: this.height - wt
+      };
+    }
+
     render(snapshot) {
       const { ctx, width, height, theme } = this;
       const c = theme.colors;
@@ -40,6 +50,9 @@
       this._drawTheodoliteReticle(ctx, width * 0.34, height * 0.54, snapshot.azimuthDeg, c);
       this._drawVesselPreview(ctx, width * 0.72, height * 0.44, c, "BISQUE VESSEL");
       this._drawSightingBeam(ctx, width * 0.34, height * 0.54, snapshot.azimuthDeg, c);
+      if (snapshot.player) {
+        snapshot.player.render(ctx, theme);
+      }
     }
 
     _drawSurveyGrid(ctx, w, h, c, settings) {

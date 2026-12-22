@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ceramic Theodolite (G1477) — Player Movement Tests</title>
+  <style>
+    body {
+      font-family: Consolas, monospace;
+      background: #161210;
+      color: #efe3d0;
+      padding: 24px;
+    }
+    h1 { color: #f4b942; font-size: 1.2rem; }
+    .pass { color: #4e8c7c; }
+    .fail { color: #ff7b29; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Phase 04: Player Movement Test Suite</h1>
+  <ul id="results"></ul>
+  <p id="summary"></p>
+
+  <script src="../src/core/InputManager.js"></script>
+  <script src="../src/entities/Player.js"></script>
+  <script>
+    (function () {
+      const { Player, InputManager } = window.CeramicTheodolite;
+      const resultsEl = document.getElementById("results");
+      const summaryEl = document.getElementById("summary");
+      let passed = 0;
+      let failed = 0;
+
+      function assert(condition, label) {
+        const li = document.createElement("li");
+        if (condition) {
+          passed++;
+          li.className = "pass";
+          li.textContent = "PASS: " + label;
+        } else {
+          failed++;
+          li.className = "fail";
+          li.textContent = "FAIL: " + label;
+        }
+        resultsEl.appendChild(li);
+      }
+
+      const bounds = { minX: 38, minY: 38, maxX: 500, maxY: 400 };
+
+      // 1. Smooth acceleration along +X
+      const p1 = new Player({ x: 200, y: 200, maxSpeed: 250, accel: 1500 });
+      p1.update(0.05, { x: 1, y: 0 }, bounds);
+      assert(p1.vx > 0 && p1.vx <= 250 && p1.x > 200, "Player accelerates smoothly along +X");
+      assert(p1.isMoving === true, "Player marks isMoving = true while moving");
+
+      // 2. Diagonal normalization caps speed at maxSpeed
+      const p2 = new Player({ x: 200, y: 200, maxSpeed: 250, accel: 2000 });
+      const inv = 1 / Math.SQRT2;
+      for (let i = 0; i < 30; i++) {
+        p2.update(0.016, { x: inv, y: inv }, bounds);
+      }
+      const diagSpeed = Math.hypot(p2.vx, p2.vy);
+      assert(diagSpeed <= 250.001, "Diagonal movement speed is capped at maxSpeed");
+
+      // 3. Deceleration via friction when input stops
+      const prevSpeed = diagSpeed;
+      for (let i = 0; i < 20; i++) {
+        p2.update(0.016, { x: 0, y: 0 }, bounds);
+      }
+      assert(Math.hypot(p2.vx, p2.vy) < prevSpeed * 0.25, "Player decelerates smoothly when input stops");
+
+      // 4. Wall collision clamping on all 4 sides
+      const p3 = new Player({ x: 40, y: 40, radius: 18 });
+      p3.update(0.1, { x: -1, y: -1 }, bounds);
+      assert(p3.x === bounds.minX + 18 && p3.y === bounds.minY + 18, "Clamps to top-left chamber walls");
+
+      const p4 = new Player({ x: 495, y: 395, radius: 18 });
+      p4.update(0.1, { x: 1, y: 1 }, bounds);
+      assert(p4.x === bounds.maxX - 18 && p4.y === bounds.maxY - 18, "Clamps to bottom-right chamber walls");
+
+      // 5. InputManager WASD + blur clearing
+      const fakeTarget = new EventTarget();
+      const input = new InputManager(fakeTarget);
+      fakeTarget.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyW" }));
+      fakeTarget.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyD" }));
+      const vec = input.getMovementVector();
+      assert(Math.abs(Math.hypot(vec.x, vec.y) - 1) < 1e-6 && vec.x > 0 && vec.y < 0, "InputManager normalizes diagonal W+D vector");
+
+      fakeTarget.dispatchEvent(new Event("blur"));
+      const cleared = input.getMovementVector();
+      assert(cleared.x === 0 && cleared.y === 0, "InputManager clears keys on window blur");
+      input.destroy();
+
+      summaryEl.textContent = `Completed: ${passed} passed, ${failed} failed.`;
+    })();
+  </script>
+</body>
+</html>

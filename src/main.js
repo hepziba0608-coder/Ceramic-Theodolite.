@@ -13,8 +13,15 @@
     }
 
     const stateManager = new ns.StateManager(ns.GAME_CONFIG);
+    const inputManager = new ns.InputManager(global);
     const renderer = new ns.CanvasRenderer(canvas, ns.THEME);
     const screenController = new ns.ScreenController(stateManager);
+
+    const bounds = renderer.getChamberBounds();
+    const player = new ns.Player({
+      x: Math.round((bounds.minX + bounds.maxX) * 0.2),
+      y: Math.round((bounds.minY + bounds.maxY) * 0.5)
+    });
 
     global.addEventListener("resize", () => renderer.resize());
 
@@ -26,9 +33,15 @@
           screenController.els.hudAzimuth.textContent =
             `${stateManager.azimuthDeg.toFixed(1).padStart(5, "0")}°`;
         }
+
+        if (stateManager.screen === "CHAMBER") {
+          player.update(dt, inputManager.getMovementVector(), renderer.getChamberBounds());
+        }
       },
       () => {
-        renderer.render(stateManager.getSnapshot());
+        const snapshot = stateManager.getSnapshot();
+        snapshot.player = player;
+        renderer.render(snapshot);
       }
     );
 
