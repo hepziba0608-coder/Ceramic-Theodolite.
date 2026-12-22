@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ceramic Theodolite (G1477)</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="app" class="kiln-shell">
+    <!-- Top Surveyor HUD Bar -->
+    <header class="hud-bar" aria-label="Kiln Surveyor HUD">
+      <div class="hud-brand">
+        <span class="brand-badge">G1477</span>
+        <div class="brand-titles">
+          <h1 class="brand-name">Ceramic Theodolite</h1>
+          <span class="brand-subtitle">Kiln-Chamber Optical Strategy</span>
+        </div>
+      </div>
+
+      <div class="hud-telemetry">
+        <div class="telemetry-chip">
+          <span class="chip-label">Chamber</span>
+          <span id="hud-level" class="chip-value">01 / 05</span>
+        </div>
+        <div class="telemetry-chip">
+          <span class="chip-label">Difficulty</span>
+          <span class="chip-value chip-hard">HARD</span>
+        </div>
+        <div class="telemetry-chip">
+          <span class="chip-label">Azimuth</span>
+          <span id="hud-azimuth" class="chip-value">045.0°</span>
+        </div>
+        <div class="telemetry-chip">
+          <span class="chip-label">Kiln Temp</span>
+          <span id="hud-temp" class="chip-value chip-ember">1,240°C</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-back-title" class="kiln-btn kiln-btn-ghost" type="button">
+          Title Screen
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2D Game Viewport -->
+    <main class="viewport-stage">
+      <canvas id="game-canvas" width="1120" height="680" aria-label="Ceramic Theodolite Game Canvas"></canvas>
+
+      <!-- Title Screen Overlay -->
+      <section id="title-overlay" class="overlay-panel" aria-label="Game Title Screen">
+        <div class="title-card">
+          <div class="card-ornament"></div>
+          <p class="eyebrow">GEODETIC POTTERY WORKSHOP • CODE G1477</p>
+          <h2 class="title-heading">Ceramic Theodolite</h2>
+          <p class="title-desc">
+            Align precision brass theodolites inside high-temperature firing chambers.
+            Refract survey beams through celadon prisms and fire every bisque vessel
+            within strict calibration budgets.
+          </p>
+
+          <div class="level-preview-strip" aria-label="Campaign Levels">
+            <span class="level-pill active">I. Bisque Calibration</span>
+            <span class="level-pill">II. Celadon Refraction</span>
+            <span class="level-pill">III. Cross-Draft Kiln</span>
+            <span class="level-pill">IV. Cobalt Resonance</span>
+            <span class="level-pill">V. The Master Kiln</span>
+          </div>
+
+          <div class="title-cta-row">
+            <button id="btn-enter-chamber" class="kiln-btn kiln-btn-primary" type="button">
+              Enter Firing Chamber
+            </button>
+          </div>
+
+          <p class="phase-footnote">
+            Phase 01 Build • Project Setup &amp; Basic Game Screen
+          </p>
+        </div>
+      </section>
+
+      <!-- Bottom Status Strip inside Chamber -->
+      <footer id="chamber-footer" class="chamber-footer hidden">
+        <div class="footer-note">
+          <span class="ember-dot"></span>
+          <span id="status-message">Chamber I standing by — Phase 01 Survey Viewport Active</span>
+        </div>
+        <div class="footer-meta">5-Level Hard Campaign • 20-Phase Roadmap</div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Modular Game Scripts (ordered for file:// and HTTP compatibility) -->
+  <script defer src="src/config/theme.js"></script>
+  <script defer src="src/config/gameConfig.js"></script>
+  <script defer src="src/core/StateManager.js"></script>
+  <script defer src="src/core/GameLoop.js"></script>
+  <script defer src="src/render/CanvasRenderer.js"></script>
+  <script defer src="src/ui/ScreenController.js"></script>
+  <script defer src="src/main.js"></script>
+</body>
+</html>
