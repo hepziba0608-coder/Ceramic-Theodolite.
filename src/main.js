@@ -20,9 +20,15 @@
     const screenController = new ns.ScreenController(stateManager);
     const laserSystem = new ns.LaserSystem();
     const fogSystem = new ns.FogSystem();
+    const audioSystem = new ns.AudioSystem();
+    audioSystem.setEnabled(stateManager.settings.audioEnabled);
     const levelManager = new ns.LevelManager(ns.LEVEL_DATA);
     let activeBeams = [];
     let thermalHits = 0;
+
+    stateManager.onChange((snapshot) => {
+      audioSystem.setEnabled(snapshot.settings.audioEnabled);
+    });
 
     const player = new ns.Player({ x: 160, y: 340 });
 
@@ -55,8 +61,19 @@
     loadActiveLevel(0);
 
     screenController.els.btnPlay.addEventListener("click", () => {
+      audioSystem.unlock();
       loadActiveLevel(stateManager.currentLevelIndex);
     });
+
+    const btnReset = document.getElementById("btn-reset-level");
+    if (btnReset) {
+      btnReset.addEventListener("click", () => {
+        if (stateManager.screen === "CHAMBER" || stateManager.screen === "COMPLETE") {
+          loadActiveLevel(levelManager.currentIndex);
+          stateManager.setScreen("CHAMBER");
+        }
+      });
+    }
 
     screenController.els.btnReplayLevel.addEventListener("click", () => {
       loadActiveLevel(levelManager.currentIndex);
@@ -83,6 +100,8 @@
       }
       const activeTheo = levelManager.getActiveTheodolite();
       if (activeTheo && activeTheo.canOperate()) {
+        audioSystem.unlock();
+        audioSystem.playVernierClick();
         activeTheo.isDragging = true;
         activeTheo.aimAt(pt.x, pt.y);
         syncAzimuthHud();
@@ -178,6 +197,7 @@
           for (const crack of levelManager.thermalCracks) {
             if (crack.hitsPoint(player.x, player.y)) {
               thermalHits++;
+              audioSystem.playThermalHazard();
               player.x = levelManager.playerStart.x;
               player.y = levelManager.playerStart.y;
               player.vx = 0;
@@ -213,6 +233,7 @@
             }
           }
 
+          const prevAligned = levelManager.targets.map((t) => t.aligned);
           activeBeams = laserSystem.update(
             dt,
             levelManager.theodolites,
@@ -220,6 +241,11 @@
             levelManager.obstacles,
             chamberBounds
           );
+          for (let i = 0; i < levelManager.targets.length; i++) {
+            if (!prevAligned[i] && levelManager.targets[i].aligned) {
+              audioSystem.playTargetLock();
+            }
+          }
 
           for (const bridge of levelManager.bridges) {
             bridge.update(dt, levelManager.targets);
@@ -227,6 +253,7 @@
 
           if (!levelManager.levelComplete && levelManager.isAllTargetsAligned()) {
             levelManager.levelComplete = true;
+            audioSystem.playChamberComplete();
             const lvl = stateManager.getCurrentLevel();
             const result = scoreManager.recordCompletion(
               lvl.id,
