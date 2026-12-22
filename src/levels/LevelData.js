@@ -25,6 +25,29 @@
       bridges: [],
       fog: [],
       thermalCracks: []
+    },
+    {
+      id: 2,
+      name: "Rotating Scopes",
+      hint: "Calibrate both THEO-2A and THEO-2B (walk near or press Tab) around the staggered firebrick baffles.",
+      playerStart: { x: 130, y: 340 },
+      theodolites: [
+        { id: "THEO-2A", x: 220, y: 185, azimuthDeg: 10, fovDeg: 24, scopeRange: 760 },
+        { id: "THEO-2B", x: 220, y: 495, azimuthDeg: 350, fovDeg: 24, scopeRange: 760 }
+      ],
+      targets: [
+        { id: "TGT-2A", label: "Celadon Bowl", x: 870, y: 140, radius: 22 },
+        { id: "TGT-2B", label: "Stoneware Jar", x: 870, y: 340, radius: 22 },
+        { id: "TGT-2C", label: "Cobalt Flask", x: 870, y: 540, radius: 22 }
+      ],
+      obstacles: [
+        { id: "PIL-2A", kind: "pillar", x: 470, y: 180, w: 56, h: 120 },
+        { id: "PIL-2B", kind: "pillar", x: 470, y: 375, w: 56, h: 120 },
+        { id: "PIL-2C", kind: "pillar", x: 650, y: 245, w: 52, h: 190 }
+      ],
+      bridges: [],
+      fog: [],
+      thermalCracks: []
     }
   ];
 })(window);
