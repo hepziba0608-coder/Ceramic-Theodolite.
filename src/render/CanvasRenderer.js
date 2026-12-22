@@ -33,16 +33,16 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      this._drawKilnBackdrop(ctx, width, height, c, snapshot.elapsedSeconds);
-      this._drawSurveyGrid(ctx, width, height, c);
-      this._drawKilnFrame(ctx, width, height, c, snapshot.level);
+      this._drawKilnBackdrop(ctx, width, height, c, snapshot.elapsedSeconds, snapshot.settings);
+      this._drawSurveyGrid(ctx, width, height, c, snapshot.settings);
+      this._drawKilnFrame(ctx, width, height, c, snapshot.level, snapshot.settings);
       this._drawTheodoliteReticle(ctx, width * 0.34, height * 0.52, snapshot.azimuthDeg, c);
       this._drawVesselPreview(ctx, width * 0.72, height * 0.42, c, "BISQUE VESSEL");
       this._drawSightingBeam(ctx, width * 0.34, height * 0.52, snapshot.azimuthDeg, c);
     }
 
-    _drawKilnBackdrop(ctx, w, h, c, t) {
-      const pulse = 0.06 * Math.sin(t * 1.4);
+    _drawKilnBackdrop(ctx, w, h, c, t, settings) {
+      const pulse = settings && !settings.emberAnimation ? 0 : 0.06 * Math.sin(t * 1.4);
       const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
       grad.addColorStop(0, `rgba(200, 90, 50, ${0.22 + pulse})`);
       grad.addColorStop(0.55, c.sootSlate);
@@ -51,13 +51,17 @@
       ctx.fillRect(0, 0, w, h);
     }
 
-    _drawSurveyGrid(ctx, w, h, c) {
+    _drawSurveyGrid(ctx, w, h, c, settings) {
       const step = 48;
+      const highContrast = Boolean(settings && settings.highContrastGrid);
+      const minorColor = highContrast ? "rgba(239, 227, 208, 0.22)" : c.gridLine;
+      const majorColor = highContrast ? "rgba(244, 185, 66, 0.38)" : c.gridMajor;
+
       ctx.save();
       ctx.lineWidth = 1;
 
       for (let x = step; x < w; x += step) {
-        ctx.strokeStyle = (x / step) % 4 === 0 ? c.gridMajor : c.gridLine;
+        ctx.strokeStyle = (x / step) % 4 === 0 ? majorColor : minorColor;
         ctx.beginPath();
         ctx.moveTo(x, 0);
         ctx.lineTo(x, h);
@@ -65,7 +69,7 @@
       }
 
       for (let y = step; y < h; y += step) {
-        ctx.strokeStyle = (y / step) % 4 === 0 ? c.gridMajor : c.gridLine;
+        ctx.strokeStyle = (y / step) % 4 === 0 ? majorColor : minorColor;
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(w, y);
@@ -74,7 +78,7 @@
       ctx.restore();
     }
 
-    _drawKilnFrame(ctx, w, h, c, level) {
+    _drawKilnFrame(ctx, w, h, c, level, settings) {
       const pad = 28;
       ctx.save();
       ctx.strokeStyle = c.clayBorder;
@@ -94,9 +98,13 @@
       ctx.fillRect(w - pad - 1, h - pad - tick + 2, 3, tick);
 
       // Chamber header stamp
+      const useF = settings && settings.tempUnit === "F";
+      const displayTemp = useF
+        ? `${Math.round(level.targetTemp * 9 / 5 + 32)}°F`
+        : `${level.targetTemp}°C`;
       ctx.fillStyle = c.ashMuted;
       ctx.font = `12px ${this.theme.fonts.mono}`;
-      ctx.fillText(`CHAMBER 0${level.id} // ${level.name.toUpperCase()} // TARGET ${level.targetTemp}°C`, pad + 14, pad + 22);
+      ctx.fillText(`CHAMBER 0${level.id} // ${level.name.toUpperCase()} // TARGET ${displayTemp}`, pad + 14, pad + 22);
       ctx.restore();
     }
 

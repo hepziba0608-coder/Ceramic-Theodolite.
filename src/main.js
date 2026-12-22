@@ -20,11 +20,12 @@
 
     const loop = new ns.GameLoop(
       (dt) => {
-        stateManager.elapsedSeconds += dt;
-        // Gentle idle azimuth oscillation on title/preview screen in Phase 1
-        stateManager.azimuthDeg = 340 + Math.sin(stateManager.elapsedSeconds * 0.6) * 18;
-        screenController.els.hudAzimuth.textContent =
-          `${stateManager.azimuthDeg.toFixed(1).padStart(5, "0")}°`;
+        if (stateManager.settings.emberAnimation) {
+          stateManager.elapsedSeconds += dt;
+          stateManager.azimuthDeg = 340 + Math.sin(stateManager.elapsedSeconds * 0.6) * 18;
+          screenController.els.hudAzimuth.textContent =
+            `${stateManager.azimuthDeg.toFixed(1).padStart(5, "0")}°`;
+        }
       },
       () => {
         renderer.render(stateManager.getSnapshot());

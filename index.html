@@ -38,8 +38,11 @@
       </div>
 
       <div class="hud-actions">
+        <button id="btn-hud-settings" class="kiln-btn kiln-btn-ghost" type="button">
+          Settings
+        </button>
         <button id="btn-back-title" class="kiln-btn kiln-btn-ghost" type="button">
-          Title Screen
+          Main Menu
         </button>
       </div>
     </header>
@@ -48,8 +51,8 @@
     <main class="viewport-stage">
       <canvas id="game-canvas" width="1120" height="680" aria-label="Ceramic Theodolite Game Canvas"></canvas>
 
-      <!-- Title Screen Overlay -->
-      <section id="title-overlay" class="overlay-panel" aria-label="Game Title Screen">
+      <!-- Main Menu Overlay -->
+      <section id="title-overlay" class="overlay-panel" aria-label="Main Menu">
         <div class="title-card">
           <div class="card-ornament"></div>
           <p class="eyebrow">GEODETIC POTTERY WORKSHOP • CODE G1477</p>
@@ -60,23 +63,105 @@
             within strict calibration budgets.
           </p>
 
-          <div class="level-preview-strip" aria-label="Campaign Levels">
-            <span class="level-pill active">I. Bisque Calibration</span>
-            <span class="level-pill">II. Celadon Refraction</span>
-            <span class="level-pill">III. Cross-Draft Kiln</span>
-            <span class="level-pill">IV. Cobalt Resonance</span>
-            <span class="level-pill">V. The Master Kiln</span>
+          <div class="level-preview-strip" role="group" aria-label="Select Starting Chamber">
+            <button type="button" class="level-pill active" data-level-index="0">I. Bisque Calibration</button>
+            <button type="button" class="level-pill" data-level-index="1">II. Celadon Refraction</button>
+            <button type="button" class="level-pill" data-level-index="2">III. Cross-Draft Kiln</button>
+            <button type="button" class="level-pill" data-level-index="3">IV. Cobalt Resonance</button>
+            <button type="button" class="level-pill" data-level-index="4">V. The Master Kiln</button>
           </div>
 
-          <div class="title-cta-row">
-            <button id="btn-enter-chamber" class="kiln-btn kiln-btn-primary" type="button">
-              Enter Firing Chamber
+          <nav class="menu-actions" aria-label="Main Menu Actions">
+            <button id="btn-play" class="kiln-btn kiln-btn-primary menu-btn" type="button">
+              <span class="btn-icon" aria-hidden="true">▶</span>
+              <span>Play</span>
             </button>
-          </div>
+            <button id="btn-settings" class="kiln-btn kiln-btn-secondary menu-btn" type="button">
+              <span class="btn-icon" aria-hidden="true">⚙</span>
+              <span>Settings</span>
+            </button>
+            <button id="btn-exit" class="kiln-btn kiln-btn-danger-ghost menu-btn" type="button">
+              <span class="btn-icon" aria-hidden="true">⏻</span>
+              <span>Exit</span>
+            </button>
+          </nav>
 
           <p class="phase-footnote">
-            Phase 01 Build • Project Setup &amp; Basic Game Screen
+            Phase 02 Build • Main Menu &amp; Workshop Controls
           </p>
+        </div>
+      </section>
+
+      <!-- Settings Overlay -->
+      <section id="settings-overlay" class="overlay-panel hidden" aria-label="Workshop Settings">
+        <div class="title-card settings-card">
+          <div class="card-ornament"></div>
+          <p class="eyebrow">KILN CALIBRATION &amp; PREFERENCES</p>
+          <h2 class="modal-heading">Workshop Settings</h2>
+
+          <div class="settings-list">
+            <label class="setting-row" for="opt-audio">
+              <div class="setting-info">
+                <span class="setting-title">Kiln Ambience &amp; Audio</span>
+                <span class="setting-sub">Enable brass clicks and kiln firing cues</span>
+              </div>
+              <input id="opt-audio" class="kiln-toggle" type="checkbox" checked />
+            </label>
+
+            <label class="setting-row" for="opt-ember">
+              <div class="setting-info">
+                <span class="setting-title">Ember Glow &amp; Reticle Sweep</span>
+                <span class="setting-sub">Animate firebox pulse and idle sighting sweep</span>
+              </div>
+              <input id="opt-ember" class="kiln-toggle" type="checkbox" checked />
+            </label>
+
+            <label class="setting-row" for="opt-grid">
+              <div class="setting-info">
+                <span class="setting-title">High-Contrast Survey Grid</span>
+                <span class="setting-sub">Brighter geodetic coordinate lines on kiln floor</span>
+              </div>
+              <input id="opt-grid" class="kiln-toggle" type="checkbox" />
+            </label>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-title">Pyrometer Unit</span>
+                <span class="setting-sub">Display kiln target temperature in °C or °F</span>
+              </div>
+              <select id="opt-temp-unit" class="kiln-select" aria-label="Pyrometer Unit">
+                <option value="C">Celsius (°C)</option>
+                <option value="F">Fahrenheit (°F)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer-actions">
+            <button id="btn-settings-reset" class="kiln-btn kiln-btn-ghost" type="button">
+              Reset Defaults
+            </button>
+            <button id="btn-settings-back" class="kiln-btn kiln-btn-primary" type="button">
+              Save &amp; Back
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Exit Confirmation / Standby Overlay -->
+      <section id="exit-overlay" class="overlay-panel hidden" aria-label="Workshop Closed">
+        <div class="title-card exit-card">
+          <div class="card-ornament"></div>
+          <p class="eyebrow">KILN DAMPER SEALED</p>
+          <h2 class="modal-heading">Workshop Closed</h2>
+          <p class="title-desc">
+            The firing chamber has been safely banked and all brass theodolites are stowed.
+            You may close this browser tab or re-open the workshop below.
+          </p>
+          <div class="modal-footer-actions center">
+            <button id="btn-reopen" class="kiln-btn kiln-btn-primary" type="button">
+              Re-open Workshop
+            </button>
+          </div>
         </div>
       </section>
 
@@ -84,7 +169,7 @@
       <footer id="chamber-footer" class="chamber-footer hidden">
         <div class="footer-note">
           <span class="ember-dot"></span>
-          <span id="status-message">Chamber I standing by — Phase 01 Survey Viewport Active</span>
+          <span id="status-message">Chamber I standing by — Survey Viewport Active</span>
         </div>
         <div class="footer-meta">5-Level Hard Campaign • 20-Phase Roadmap</div>
       </footer>
