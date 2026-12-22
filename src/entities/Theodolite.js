@@ -27,6 +27,7 @@
       this.fovDeg = typeof opts.fovDeg === "number" ? opts.fovDeg : 28;
       this.scopeRange = typeof opts.scopeRange === "number" ? opts.scopeRange : 520;
       this.isSelected = Boolean(opts.isSelected);
+      this.requiresProximity = Boolean(opts.requiresProximity);
       this.isHovered = false;
       this.isDragging = false;
       this.isPlayerNear = false;
@@ -53,6 +54,10 @@
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       return Math.abs(diff) <= ((this.fovDeg * 0.5) * Math.PI) / 180;
+    }
+
+    canOperate() {
+      return !this.requiresProximity || this.isPlayerNear;
     }
 
     setAzimuth(deg) {

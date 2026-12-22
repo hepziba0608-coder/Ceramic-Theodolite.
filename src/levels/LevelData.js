@@ -48,6 +48,30 @@
       bridges: [],
       fog: [],
       thermalCracks: []
+    },
+    {
+      id: 3,
+      name: "The Broken Viaduct",
+      hint: "Align TGT-3A from THEO-3A to extend the laser bridge, then cross the chasm to operate THEO-3B.",
+      playerStart: { x: 130, y: 340 },
+      theodolites: [
+        { id: "THEO-3A", x: 240, y: 340, azimuthDeg: 15, fovDeg: 24, scopeRange: 780 },
+        { id: "THEO-3B", x: 690, y: 340, azimuthDeg: 180, fovDeg: 24, scopeRange: 500, requiresProximity: true }
+      ],
+      targets: [
+        { id: "TGT-3A", label: "Bridge Relay", x: 860, y: 170, radius: 22 },
+        { id: "TGT-3B", label: "Porcelain Urn", x: 920, y: 520, radius: 22 }
+      ],
+      obstacles: [
+        { id: "CHM-3A", kind: "chasm", x: 490, y: 40, w: 96, h: 600 },
+        { id: "PIL-3A", kind: "pillar", x: 760, y: 380, w: 54, h: 120 },
+        { id: "PIL-3B", kind: "pillar", x: 380, y: 410, w: 54, h: 140 }
+      ],
+      bridges: [
+        { id: "BRG-3A", x: 490, y: 308, w: 96, h: 64, requiredTargetId: "TGT-3A" }
+      ],
+      fog: [],
+      thermalCracks: []
     }
   ];
 })(window);

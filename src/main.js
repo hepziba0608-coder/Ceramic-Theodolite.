@@ -77,7 +77,7 @@
         }
       }
       const activeTheo = levelManager.getActiveTheodolite();
-      if (activeTheo) {
+      if (activeTheo && activeTheo.canOperate()) {
         activeTheo.isDragging = true;
         activeTheo.aimAt(pt.x, pt.y);
         syncAzimuthHud();
@@ -91,7 +91,7 @@
         t.isHovered = t.containsPoint(pt.x, pt.y);
       }
       const activeTheo = levelManager.getActiveTheodolite();
-      if (activeTheo && activeTheo.isDragging) {
+      if (activeTheo && activeTheo.isDragging && activeTheo.canOperate()) {
         activeTheo.aimAt(pt.x, pt.y);
         syncAzimuthHud();
       }
@@ -189,7 +189,7 @@
 
           const activeTheo = levelManager.getActiveTheodolite();
           const rot = inputManager.getRotationInput();
-          if (activeTheo && rot.dir !== 0) {
+          if (activeTheo && activeTheo.canOperate() && rot.dir !== 0) {
             const speed = rot.fine ? 18 : 75;
             activeTheo.rotateBy(rot.dir * speed * dt);
             syncAzimuthHud();
