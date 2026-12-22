@@ -11,6 +11,7 @@
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d");
       this.theme = theme;
+      this.environment = new ns.KilnEnvironmentRenderer(theme);
       this.width = canvas.width;
       this.height = canvas.height;
       this.resize();
@@ -33,78 +34,56 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      this._drawKilnBackdrop(ctx, width, height, c, snapshot.elapsedSeconds, snapshot.settings);
+      this.environment.render(ctx, width, height, snapshot);
       this._drawSurveyGrid(ctx, width, height, c, snapshot.settings);
       this._drawKilnFrame(ctx, width, height, c, snapshot.level, snapshot.settings);
-      this._drawTheodoliteReticle(ctx, width * 0.34, height * 0.52, snapshot.azimuthDeg, c);
-      this._drawVesselPreview(ctx, width * 0.72, height * 0.42, c, "BISQUE VESSEL");
-      this._drawSightingBeam(ctx, width * 0.34, height * 0.52, snapshot.azimuthDeg, c);
-    }
-
-    _drawKilnBackdrop(ctx, w, h, c, t, settings) {
-      const pulse = settings && !settings.emberAnimation ? 0 : 0.06 * Math.sin(t * 1.4);
-      const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-      grad.addColorStop(0, `rgba(200, 90, 50, ${0.22 + pulse})`);
-      grad.addColorStop(0.55, c.sootSlate);
-      grad.addColorStop(1, c.kilnCharcoal);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+      this._drawTheodoliteReticle(ctx, width * 0.34, height * 0.54, snapshot.azimuthDeg, c);
+      this._drawVesselPreview(ctx, width * 0.72, height * 0.44, c, "BISQUE VESSEL");
+      this._drawSightingBeam(ctx, width * 0.34, height * 0.54, snapshot.azimuthDeg, c);
     }
 
     _drawSurveyGrid(ctx, w, h, c, settings) {
+      const wt = this.environment.wallThickness;
       const step = 48;
       const highContrast = Boolean(settings && settings.highContrastGrid);
       const minorColor = highContrast ? "rgba(239, 227, 208, 0.22)" : c.gridLine;
       const majorColor = highContrast ? "rgba(244, 185, 66, 0.38)" : c.gridMajor;
 
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(wt, wt, w - wt * 2, h - wt * 2);
+      ctx.clip();
       ctx.lineWidth = 1;
 
-      for (let x = step; x < w; x += step) {
-        ctx.strokeStyle = (x / step) % 4 === 0 ? majorColor : minorColor;
+      for (let x = wt + step; x < w - wt; x += step) {
+        ctx.strokeStyle = ((x - wt) / step) % 4 === 0 ? majorColor : minorColor;
         ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
+        ctx.moveTo(x, wt);
+        ctx.lineTo(x, h - wt);
         ctx.stroke();
       }
 
-      for (let y = step; y < h; y += step) {
-        ctx.strokeStyle = (y / step) % 4 === 0 ? majorColor : minorColor;
+      for (let y = wt + step; y < h - wt; y += step) {
+        ctx.strokeStyle = ((y - wt) / step) % 4 === 0 ? majorColor : minorColor;
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
+        ctx.moveTo(wt, y);
+        ctx.lineTo(w - wt, y);
         ctx.stroke();
       }
       ctx.restore();
     }
 
     _drawKilnFrame(ctx, w, h, c, level, settings) {
-      const pad = 28;
+      const pad = this.environment.wallThickness + 10;
       ctx.save();
-      ctx.strokeStyle = c.clayBorder;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
-
-      // Corner firebrick ticks
-      ctx.fillStyle = c.terracotta;
-      const tick = 10;
-      ctx.fillRect(pad - 2, pad - 2, tick, 3);
-      ctx.fillRect(pad - 2, pad - 2, 3, tick);
-      ctx.fillRect(w - pad - tick + 2, pad - 2, tick, 3);
-      ctx.fillRect(w - pad - 1, pad - 2, 3, tick);
-      ctx.fillRect(pad - 2, h - pad - 1, tick, 3);
-      ctx.fillRect(pad - 2, h - pad - tick + 2, 3, tick);
-      ctx.fillRect(w - pad - tick + 2, h - pad - 1, tick, 3);
-      ctx.fillRect(w - pad - 1, h - pad - tick + 2, 3, tick);
-
       // Chamber header stamp
       const useF = settings && settings.tempUnit === "F";
       const displayTemp = useF
         ? `${Math.round(level.targetTemp * 9 / 5 + 32)}°F`
         : `${level.targetTemp}°C`;
-      ctx.fillStyle = c.ashMuted;
+      ctx.fillStyle = c.rawKaolin;
       ctx.font = `12px ${this.theme.fonts.mono}`;
-      ctx.fillText(`CHAMBER 0${level.id} // ${level.name.toUpperCase()} // TARGET ${displayTemp}`, pad + 14, pad + 22);
+      ctx.fillText(`CHAMBER 0${level.id} // ${level.name.toUpperCase()} // TARGET ${displayTemp}`, pad + 180, pad + 14);
       ctx.restore();
     }
 
