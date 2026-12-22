@@ -99,6 +99,57 @@
         { x: 500, y: 260, radius: 120, vx: -28, vy: -24, density: 0.82 }
       ],
       thermalCracks: []
+    },
+    {
+      id: 5,
+      name: "The Final Calibration",
+      hint: "Dodge thermal cracks, align TGT-5A to power the viaduct bridge, cross over to THEO-5B, and lock all targets through the fog.",
+      playerStart: { x: 115, y: 340 },
+      theodolites: [
+        { id: "THEO-5A", x: 230, y: 200, azimuthDeg: 18, fovDeg: 20, scopeRange: 800 },
+        { id: "THEO-5B", x: 675, y: 340, azimuthDeg: 0, fovDeg: 20, scopeRange: 520, requiresProximity: true }
+      ],
+      targets: [
+        { id: "TGT-5A", label: "Viaduct Relay", x: 850, y: 145, radius: 19 },
+        { id: "TGT-5B", label: "Royal Celadon", x: 930, y: 245, radius: 19 },
+        { id: "TGT-5C", label: "Cobalt Crucible", x: 930, y: 435, radius: 19 },
+        { id: "TGT-5D", label: "Master Amphora", x: 850, y: 555, radius: 19 }
+      ],
+      obstacles: [
+        { id: "CHM-5A", kind: "chasm", x: 470, y: 40, w: 96, h: 600 },
+        { id: "PIL-5A", kind: "pillar", x: 360, y: 265, w: 50, h: 120 },
+        { id: "PIL-5B", kind: "pillar", x: 775, y: 280, w: 48, h: 115 },
+        { id: "PIL-5C", kind: "pillar", x: 730, y: 445, w: 48, h: 90 }
+      ],
+      bridges: [
+        { id: "BRG-5A", x: 470, y: 308, w: 96, h: 64, requiredTargetId: "TGT-5A" }
+      ],
+      fog: [
+        { x: 840, y: 210, radius: 140, vx: -38, vy: 34, density: 0.94 },
+        { x: 900, y: 430, radius: 145, vx: 32, vy: -40, density: 0.94 },
+        { x: 760, y: 520, radius: 130, vx: 42, vy: 28, density: 0.9 }
+      ],
+      thermalCracks: [
+        {
+          id: "CRK-5A",
+          hazardRadius: 15,
+          points: [
+            { x: 170, y: 455 },
+            { x: 240, y: 425 },
+            { x: 320, y: 465 },
+            { x: 390, y: 435 }
+          ]
+        },
+        {
+          id: "CRK-5B",
+          hazardRadius: 15,
+          points: [
+            { x: 615, y: 175 },
+            { x: 665, y: 235 },
+            { x: 635, y: 285 }
+          ]
+        }
+      ]
     }
   ];
 })(window);
